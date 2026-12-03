@@ -8,7 +8,7 @@
 ![Tests](https://img.shields.io/badge/tests-771%20passing-2ea043)
 ![Scenes](https://img.shields.io/badge/scenes-144-1f6feb)
 ![Dependencies](https://img.shields.io/badge/deps-ws%20%7C%20mysql2%20%7C%20redis-6e7681)
-![Visibility](https://img.shields.io/badge/repo-private-8b949e?logo=github)
+![Visibility](https://img.shields.io/badge/repo-public-2ea043?logo=github)
 
 </div>
 
