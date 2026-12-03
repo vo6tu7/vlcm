@@ -88,11 +88,13 @@ mongchiton-runtime/
 **Yêu cầu:** Node.js ≥ 22, npm ≥ 10.
 
 ```bash
-npm install
+npm install --omit=dev    # chỉ cần chạy server: nhẹ, không tải trình duyệt
 npm start
 ```
 
 Mở <http://127.0.0.1:3100/choi/>. Tài khoản local **chỉ cần tên**, không dùng mật khẩu tài khoản thật.
+
+> Chỉ `playwright` (dùng cho script `capture:*`) nằm ở `devDependencies`. Nếu cần chạy script chụp dữ liệu gốc thì cài đầy đủ bằng `npm install` — lệnh này sẽ tải thêm trình duyệt điều khiển (~300 MB).
 
 ### Về thư mục `client/`
 

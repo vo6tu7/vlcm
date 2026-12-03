@@ -1,8 +1,9 @@
 {
   "name": "mongchiton",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Server độc lập cho Mộng Chí Tôn — Node.js + WebSocket, tái dựng từ giao thức client gốc",
+  "main": "server/index.cjs",
+  "type": "commonjs",
   "scripts": {
     "start": "node server/index.cjs",
     "test": "node --test server/tests/*.test.cjs",
@@ -10,15 +11,22 @@
     "db:import": "node server/scripts/import-state.cjs",
     "capture:tasks": "node server/scripts/capture-original-tasks.cjs"
   },
-  "keywords": [],
+  "keywords": [
+    "game-server",
+    "websocket",
+    "mongchiton"
+  ],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
-    "acorn": "^8.19.0",
     "mysql2": "^3.24.6",
-    "playwright": "^1.65.1",
     "redis": "^6.3.1",
     "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }
