@@ -15,6 +15,21 @@ const { Budget } = require("./network/budget.cjs");
 const { Sessions } = require("./session/sessions.cjs");
 const { metrics, health } = require("./monitoring/metrics.cjs");
 let draining = false;
+// Static asset fallback is a convenience, not a mirror: keep it to known asset
+// types, bound the size, and bound how often it may hit the upstream CDN.
+const FETCH_EXTENSIONS = new Set([
+  ".js", ".json", ".css", ".html", ".png", ".jpg", ".jpeg", ".webp", ".avif",
+  ".gif", ".svg", ".mp3", ".ogg", ".wav", ".woff2", ".vres", ".vdat", ".tse",
+  ".swf", ".atlas", ".fnt", ".bin",
+]);
+const MAX_FETCH_BYTES = 8 * 1024 * 1024;
+const MAX_FETCH_PER_MINUTE = 60;
+let fetchWindowAt = 0, fetchWindowCount = 0;
+function fetchAllowed() {
+  const now = Date.now();
+  if (now - fetchWindowAt > 60000) { fetchWindowAt = now; fetchWindowCount = 0; }
+  return ++fetchWindowCount <= MAX_FETCH_PER_MINUTE;
+}
 const owners = new Map();
 let sessions = new Sessions(config.sessionTtlMs);
 const clients = new Set();
@@ -251,13 +266,23 @@ const server = http.createServer(async (req, res) => {
       const defIco = path.resolve(CDN, "res/data/ico_jpg/icon_2471.jpg");
       if (fs.existsSync(defIco)) file = defIco;
     }
-    if (!fs.existsSync(file) && rel !== null) {
-      let upstream = await fetch("https://cdn-mct.tepaylink.vn/h5/" + rel, {
-        signal: AbortSignal.timeout(15000),
-      });
-      if (upstream.ok) {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, Buffer.from(await upstream.arrayBuffer()));
+    if (!fs.existsSync(file) && rel !== null
+      && FETCH_EXTENSIONS.has(path.extname(file).toLowerCase()) && fetchAllowed()) {
+      try {
+        let upstream = await fetch("https://cdn-mct.tepaylink.vn/h5/" + rel, {
+          signal: AbortSignal.timeout(15000),
+        });
+        const declared = Number(upstream.headers?.get?.("content-length") || 0);
+        if (upstream.ok && declared <= MAX_FETCH_BYTES) {
+          const body = Buffer.from(await upstream.arrayBuffer());
+          if (body.length <= MAX_FETCH_BYTES) {
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, body);
+          } else console.log("FETCH-TOO-BIG", p);
+        }
+      } catch (error) {
+        // Offline or upstream error must not turn a missing asset into a 500.
+        console.log("FETCH-FAIL", p, error.message);
       }
     }
     if (!fs.existsSync(file)) {
@@ -384,11 +409,16 @@ const titles = require("./gameplay/titles.cjs")({
     send(ws, 110, w => w.u32(ws.role.id).i32(curHp).i32(maxHp));
   }
 });
-const titleTimer = setInterval(() => titles.sync(), 2000); titleTimer.unref();
+// A background timer must never take the whole process down: one bad role or
+// one closed socket would drop every player and lose unsaved state.
+function safeTick(label, fn) {
+  try { fn(); } catch (error) { console.error(label, error?.message || error); }
+}
+const titleTimer = setInterval(() => safeTick("title sync", () => titles.sync()), 2000); titleTimer.unref();
 const x2Timer = setInterval(() => {
   for (const peer of clients) {
     if (peer.ready && peer.role) {
-      gameplay.activity.sendX2(peer);
+      safeTick("x2 tick", () => gameplay.activity.sendX2(peer));
     }
   }
 }, 30000); x2Timer.unref();
@@ -432,7 +462,7 @@ const autoTimer = setInterval(() => { for (const ws of clients) { try { tickGrou
 autoTimer.unref();
 const pingTimer = setInterval(() => {
   for (const peer of clients)
-    if (peer.role) send(peer, 10002, (w) => w.f64(Date.now()).u16(0));
+    if (peer.role) safeTick("ping", () => send(peer, 10002, (w) => w.f64(Date.now()).u16(0)));
 }, 5000);
 pingTimer.unref();
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536 });
@@ -713,6 +743,10 @@ function shutdown() {
   });
   wss.close();
 }
+// Last line of defence: log and keep serving. Exiting here would drop every
+// player and could lose state that has not reached a checkpoint yet.
+process.on("uncaughtException", error => console.error("uncaught", error?.stack || error));
+process.on("unhandledRejection", error => console.error("unhandled", error?.stack || error));
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 

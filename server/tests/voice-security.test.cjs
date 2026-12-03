@@ -82,13 +82,16 @@ test('voice security: whisper stores recipient ID and only that recipient can do
   assert.deepEqual(downloaded(s.download(s.b, id)), audio);
 });
 
-test('voice security: public world and team recordings remain downloadable', t => {
+test('voice security: world recordings stay public, team recordings do not', t => {
   const s = setup(t), audio = Buffer.from('public voice');
-  for (const channel of [0, 3]) {
-    const id = s.complete(s.a, channel + 1, audio, { channel });
-    assert.deepEqual(downloaded(s.download(s.c, id)), audio);
-    assert.deepEqual(downloaded(s.download(s.a, id)), audio);
-  }
+  // World: every ready client received the message, so every client may fetch it.
+  const worldId = s.complete(s.a, 1, audio, { channel: 0 });
+  assert.deepEqual(downloaded(s.download(s.c, worldId)), audio);
+  assert.deepEqual(downloaded(s.download(s.a, worldId)), audio);
+  // Team: only the peers that actually received the broadcast keep access.
+  const teamId = s.complete(s.a, 2, audio, { channel: 3 });
+  assert.deepEqual(downloaded(s.download(s.b, teamId)), audio);
+  denied(s.download(s.c, teamId), teamId);
 });
 
 test('voice security: whisper permission stays tied to recipient ID after rename', t => {

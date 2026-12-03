@@ -226,6 +226,17 @@ module.exports = function createVoice({ send, clients, roles, scenes, getTeamPee
       }
     }
 
+    // Who may fetch these bytes later. Whisper keeps the original rule: only the
+    // named recipient, not even the sender. Other channels keep the audience that
+    // actually received the message, so guessing a sequential id gets nothing.
+    const audience = new Set();
+    if (channel === 2) {
+      if (voiceRecord.recipientId) audience.add(voiceRecord.recipientId);
+    } else {
+      for (const peer of recipients) if (peer.role?.id) audience.add(peer.role.id);
+    }
+    voiceRecord.audience = audience;
+
     for (const peer of recipients) {
       send(peer, 2342, w => {
         w.u32(voiceId)
@@ -247,8 +258,7 @@ module.exports = function createVoice({ send, clients, roles, scenes, getTeamPee
     if (b.length !== 4) return;
     const voiceId = b.readUInt32BE(0);
     const voice = voices.get(voiceId);
-    if (!voice || (voice.recipientId && voice.recipientId !== ws.role.id)
-      || (voice.channel === 2 && !voice.recipientId)) {
+    if (!voice || !voice.audience?.has(ws.role.id)) {
       // Keep the client layout: reason 1 denies access without disclosing existence.
       send(ws, 2344, w => {
         w.u32(voiceId)

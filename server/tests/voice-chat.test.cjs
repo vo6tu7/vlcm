@@ -119,7 +119,8 @@ test("Voice Chat System: Download workflow (2322 Req -> 2343 Stream Chunk)", () 
     channel: 0,
     durMs: 1200,
     size: 100,
-    data: sampleAudio
+    data: sampleAudio,
+    audience: new Set([1002])
   });
 
   // Client requests audio: Packet 2322 (u32(voiceId))
