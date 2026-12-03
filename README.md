@@ -68,7 +68,7 @@ mongchiton-runtime/
 │   ├── data/                # 507 nhiệm vụ, 848 kỹ năng, thành tựu, thú
 │   ├── tests/               # 98 file test, 771 test
 │   └── storage/             # state.json + backups (không commit)
-├── client/                  # Client gốc đã tải (không commit, 152 MB)
+├── client/                  # Client gốc + trang /choi/ (152 MB, đi kèm repo)
 ├── resolved-data/           # 144 cảnh, 65 bản đồ, quái, vật phẩm
 ├── reports/                 # Báo cáo từng giai đoạn + log kiểm thử
 └── scripts/                 # Công cụ phân tích, chụp dữ liệu gốc
@@ -94,17 +94,22 @@ npm start
 
 Mở <http://127.0.0.1:3100/choi/>. Tài khoản local **chỉ cần tên**, không dùng mật khẩu tài khoản thật.
 
-### Chuẩn bị thư mục `client/`
+### Về thư mục `client/`
 
-`client/` (152 MB tài nguyên tĩnh) **không nằm trong git**. Khi clone về máy mới cần copy thủ công:
+`client/` (152 MB, ~5.900 file) **đi kèm repo**, nên clone xong là chạy được ngay — không cần tải thêm gì:
 
 ```text
 client/
-├── cdn-mct.tepaylink.vn/h5/    # script, âm thanh, hình ảnh
+├── cdn-mct.tepaylink.vn/h5/    # script, âm thanh, hình ảnh, skin
 └── h5.mongchiton.vn/           # trang đăng nhập + /choi/
 ```
 
-Thiếu thư mục này server vẫn khởi động, nhưng `/choi/` sẽ trả 404.
+Vì là tài nguyên nhị phân, lần clone đầu sẽ lâu hơn bình thường (khoảng 150 MB). Nếu chỉ muốn phần code:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/vo6tu7/vlcm.git
+cd vlcm && git sparse-checkout set server resolved-data scripts
+```
 
 ### Chạy instance riêng
 

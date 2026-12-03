@@ -1,9 +1,6 @@
 # Dependencies
 node_modules/
 
-# Client assets (152 MB, tải lại được từ CDN gốc)
-client/
-
 # Runtime state: tài khoản, nhân vật, backup state
 server/storage/
 
