@@ -171,13 +171,15 @@ npm test                        # toàn bộ: 771 test / 98 file
 node --test server/tests/ground-network.test.cjs   # một file
 ```
 
-Trạng thái hiện tại:
+Trạng thái hiện tại (cài đầy đủ):
 
 ```text
 # tests 771
 # pass 771
 # fail 0
 ```
+
+Nếu chỉ cài gọn bằng `npm install --omit=dev`, 770 test vẫn chạy và **1 test UI tự bỏ qua** (test render mail bằng trình duyệt thật cần `playwright`). Cài đầy đủ `npm install` để chạy cả 771.
 
 Test được chia theo tầng:
 

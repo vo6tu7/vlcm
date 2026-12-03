@@ -4,7 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const acorn = require('acorn');
-const { chromium } = require('playwright');
+// Playwright chỉ cần cho test render UI bằng trình duyệt thật. Bản cài gọn
+// (npm install --omit=dev) không có gói này; test UI sẽ tự bỏ qua.
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch { chromium = null; }
 const { Writer } = require('../src/network/codec.cjs');
 
 const sourceDir = path.resolve(__dirname, '../../client/cdn-mct.tepaylink.vn/h5/v/7c1bebf98598/src');
@@ -84,6 +87,7 @@ function parseActualDetail(bytes) {
 }
 
 test('shipped mail Detail renderer shows UTF-8 body and exact attachment claim state in headless Edge', async t => {
+  if (!chromium) return t.skip('playwright chưa cài — chạy npm install đầy đủ để bật test UI');
   const executablePath = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
   if (!fs.existsSync(executablePath)) return t.skip('headless Edge executable is unavailable');
 
