@@ -1,0 +1,17 @@
+{
+  "changedExistingProduction": [
+    "server/src/gameplay/alive.cjs",
+    "server/src/gameplay/mail.cjs"
+  ],
+  "newTestFiles": [
+    "server/tests/mail-wire.test.cjs"
+  ],
+  "changedOldTests": [],
+  "oldTestsUnchanged": true,
+  "stateBefore": "b323e93058adc4c87d6687f24d6f92be512a16a3629a62fd6a131add2d7383cd",
+  "stateAfter": "b323e93058adc4c87d6687f24d6f92be512a16a3629a62fd6a131add2d7383cd",
+  "stateUnchanged": true,
+  "tradeUnchanged": true,
+  "packagesUnchanged": true,
+  "sourceTestFilesAudited": 140
+}

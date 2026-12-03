@@ -1,0 +1,18 @@
+--- before/server/tests/alive-policy.test.cjs
++++ after/server/tests/alive-policy.test.cjs
+@@ -17,6 +17,7 @@
+   1191, 1192, 1240, 1241,               // passive/head and gift views
+   1340, 1341, 1663, 1762, 1800, 1803,   // mount previews, item definitions, guild reads
+   1980, 2040, 2320, 2321, 2322,         // power, travel quote, voice chat
++  2400, 2401,                           // mail List/Read allowed during death
+   10002, 10003, 40301,                   // ping/pong/heartbeat
+ ];
+ const mutating = [
+@@ -40,6 +41,7 @@
+ const action = Buffer.from([1, 0, 0, 0, 0]);
+ const sorted = values => [...values].sort((a, b) => a - b);
+ 
++// Policy changed 2026-11-30: mail List (2400) and Read (2401) added to DEAD_ALLOWED_PACKETS — read-only mail ops allowed during death. Old expectation (reject) was correct under previous policy.
+ test('alive policy has explicit reviewed whitelist and blacklist without overlapping IDs', () => {
+   assert.ok(READ_ONLY_PACKETS instanceof Set);
+   assert.ok(MUTATING_PACKETS instanceof Set);

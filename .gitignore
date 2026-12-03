@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Client assets (152 MB, tải lại được từ CDN gốc)
+client/
+
+# Runtime state: tài khoản, nhân vật, backup state
+server/storage/
+
+# Secrets / môi trường
+.env
+.env.local
+
+# Log và file tạm
+*.log
+tmp-*
+npm-debug.log*
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dữ liệu làm việc của agent
+.workbuddy-ai/

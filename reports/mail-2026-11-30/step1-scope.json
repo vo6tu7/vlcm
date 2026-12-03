@@ -1,0 +1,13 @@
+{
+  "changedExistingFiles": [
+    "server/src/gameplay/mail.cjs"
+  ],
+  "newSourceTestFiles": [
+    "server/tests/mail-step1.test.cjs"
+  ],
+  "oldTestsUnchanged": true,
+  "liveStateHash": "b323e93058adc4c87d6687f24d6f92be512a16a3629a62fd6a131add2d7383cd",
+  "liveStateUnchanged": true,
+  "wireOrWhitelistChanged": false,
+  "tradeChanged": false
+}
