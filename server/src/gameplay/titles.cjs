@@ -264,20 +264,25 @@ module.exports = ({ send, roles, clients, save, inventory, stats, currentHp, onC
 
   function sync() {
     refresh();
+    // The per-scene list is identical for every client in that scene, so build
+    // it once per tick instead of stringifying it once per client.
+    const ranking = rankingDefinitions.map(d => [...(winners.get(d.id) || [])]).join(',');
+    const sceneSignatures = new Map();
     for (const ws of clients) {
-      if (ws.role && ws.ready) {
-        const fingerprint = JSON.stringify([
-          rankingDefinitions.map(d => [...(winners.get(d.id) || [])]),
-          state(ws.role),
-          ws.role.achieveTitle || 0,
-          ws.role.achieveTitleText || '',
-          roles().filter(r => r.scene === ws.role.scene).map(r => [r.id, visible(r), r.achieveTitle, r.achieveTitleText])
-        ]);
-        if (snapshots.get(ws) !== fingerprint) {
-          snapshots.set(ws, fingerprint);
-          list(ws);
-          heads(ws);
-        }
+      if (!ws.role || !ws.ready) continue;
+      let scene = sceneSignatures.get(ws.role.scene);
+      if (scene === undefined) {
+        scene = roles().filter(r => r.scene === ws.role.scene)
+          .map(r => r.id + ':' + visible(r).join('.') + ':' + (r.achieveTitle || 0) + ':' + (r.achieveTitleText || ''))
+          .join('|');
+        sceneSignatures.set(ws.role.scene, scene);
+      }
+      const fingerprint = ranking + '#' + JSON.stringify(state(ws.role)) + '#'
+        + (ws.role.achieveTitle || 0) + '#' + (ws.role.achieveTitleText || '') + '#' + scene;
+      if (snapshots.get(ws) !== fingerprint) {
+        snapshots.set(ws, fingerprint);
+        list(ws);
+        heads(ws);
       }
     }
   }

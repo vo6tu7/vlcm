@@ -5,6 +5,7 @@ const MAX_FILE_BYTES = 256 * 1024;
 const MAX_SESSION_BYTES = 5 * 1024 * 1024;
 const MAX_FILES_PER_MINUTE = 10;
 const UPLOAD_TIMEOUT_MS = 30000;
+const VOICE_TTL_MS = 10 * 60 * 1000;
 
 module.exports = function createVoice({ send, clients, roles, scenes, getTeamPeers, getGuildPeers }) {
   let nextVoiceId = 1;
@@ -40,9 +41,19 @@ module.exports = function createVoice({ send, clients, roles, scenes, getTeamPee
   }
   function close() {
     closed = true;
+    clearInterval(sweeper);
     for (const ws of inFlightUploads.keys()) onDisconnect(ws);
     voices.clear();
   }
+
+  // Recordings are kept in memory only. Without a TTL a busy server would hold
+  // 500 × 256 KB forever; after ten minutes nobody can replay them anyway.
+  function sweep() {
+    const now = Date.now();
+    for (const [id, voice] of voices) if ((voice.expiresAt || 0) <= now) voices.delete(id);
+  }
+  const sweeper = setInterval(sweep, 60000);
+  sweeper.unref?.();
 
   function login(ws) {
     if (!ws.role) return;
@@ -166,7 +177,8 @@ module.exports = function createVoice({ send, clients, roles, scenes, getTeamPee
         durMs: upload.durMs,
         size: upload.size,
         data: upload.buffer,
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        expiresAt: Date.now() + VOICE_TTL_MS,
       };
 
       voices.set(voiceId, voiceRecord);
@@ -305,6 +317,7 @@ module.exports = function createVoice({ send, clients, roles, scenes, getTeamPee
     handle,
     onDisconnect,
     close,
+    sweep,
     voices,
     inFlightUploads
   };

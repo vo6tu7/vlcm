@@ -30,6 +30,49 @@ function fetchAllowed() {
   if (now - fetchWindowAt > 60000) { fetchWindowAt = now; fetchWindowCount = 0; }
   return ++fetchWindowCount <= MAX_FETCH_PER_MINUTE;
 }
+// Static assets are served from memory with an ETag. Without this the 1.8 MB
+// main.js was re-read and re-rewritten on every request, blocking the loop.
+const MIME = {
+  ".html": "text/html", ".js": "text/javascript", ".json": "application/json",
+  ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".webp": "image/webp", ".avif": "image/avif", ".svg": "image/svg+xml",
+  ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".woff2": "font/woff2",
+};
+const REWRITE_EXTENSIONS = new Set([".html", ".js", ".css", ".json"]);
+const ASSET_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+const ASSET_CACHE_MAX_ENTRY = 8 * 1024 * 1024;
+const assetCache = new Map();
+let assetCacheBytes = 0;
+function readAsset(file) {
+  const stat = fs.statSync(file);
+  const ext = path.extname(file).toLowerCase();
+  const cached = assetCache.get(file);
+  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+    assetCache.delete(file); assetCache.set(file, cached);
+    return cached;
+  }
+  let body = fs.readFileSync(file);
+  const rewritten = REWRITE_EXTENSIONS.has(ext);
+  if (rewritten) body = Buffer.from(body.toString()
+    .replaceAll("https://cdn-mct.tepaylink.vn/h5", "/cdn")
+    .replaceAll("https://h5.mongchiton.vn", ""));
+  const entry = {
+    mtimeMs: stat.mtimeMs, size: stat.size, body, rewritten,
+    type: MIME[ext] || "application/octet-stream",
+    etag: 'W/"' + stat.size.toString(16) + "-" + Math.floor(stat.mtimeMs).toString(16) + '"',
+  };
+  if (cached) { assetCache.delete(file); assetCacheBytes -= cached.body.length; }
+  if (body.length <= ASSET_CACHE_MAX_ENTRY) {
+    assetCache.set(file, entry);
+    assetCacheBytes += body.length;
+    while (assetCacheBytes > ASSET_CACHE_MAX_BYTES && assetCache.size > 1) {
+      const [oldest, value] = assetCache.entries().next().value;
+      assetCache.delete(oldest);
+      assetCacheBytes -= value.body.length;
+    }
+  }
+  return entry;
+}
 const owners = new Map();
 let sessions = new Sessions(config.sessionTtlMs, config.sessionLimit);
 const clients = new Set();
@@ -306,29 +349,18 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(404);
       return res.end("Not found");
     }
-    let data = fs.readFileSync(file),
-      ext = path.extname(file);
-    const mime = {
-      ".html": "text/html",
-      ".js": "text/javascript",
-      ".json": "application/json",
-      ".css": "text/css",
-      ".png": "image/png",
-      ".jpg": "image/jpeg",
-      ".webp": "image/webp",
-      ".svg": "image/svg+xml",
-    };
-    if ([".html", ".js", ".css", ".json"].includes(ext))
-      data = Buffer.from(
-        data
-          .toString()
-          .replaceAll("https://cdn-mct.tepaylink.vn/h5", "/cdn")
-          .replaceAll("https://h5.mongchiton.vn", ""),
-      );
+    const asset = readAsset(file);
+    const cacheControl = asset.rewritten ? "no-cache" : "public, max-age=3600";
+    if (req.headers["if-none-match"] === asset.etag) {
+      res.writeHead(304, { ETag: asset.etag, "Cache-Control": cacheControl });
+      return res.end();
+    }
     res.writeHead(200, {
-      "Content-Type": mime[ext] || "application/octet-stream",
+      "Content-Type": asset.type,
+      ETag: asset.etag,
+      "Cache-Control": cacheControl,
     });
-    res.end(data);
+    res.end(asset.body);
   } catch (e) {
     console.error(e);
     res.writeHead(500);

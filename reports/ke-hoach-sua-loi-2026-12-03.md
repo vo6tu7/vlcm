@@ -9,10 +9,12 @@ Nguyên tắc: test hiện có phủ khá tốt phần **gameplay**, nên lỗi 
 |---|---|---|
 | 1 | P0: timer crash, quyền tải voice, auto-fetch CDN | ✅ xong (commit `8402edf`) |
 | 2 | P1: HP entity, tạo nhân vật, giftcode, chat, session | ✅ xong |
-| 3 | P2: cache file tĩnh, `titles.sync`, voice TTL | chưa làm |
+| 3 | P2: cache file tĩnh, `titles.sync`, voice TTL | ✅ xong |
 | 4 | P3: tính năng thiếu | chưa làm |
 
-Test: 771 → **780** (thêm 9 test cho giai đoạn 1 và 2).
+Test: 771 → **783** (thêm 12 test cho giai đoạn 1–3).
+
+**Kết quả đo giai đoạn 3:** mỗi request `main.js` (1,8 MB) trước đây tốn ~11,7 ms CPU chỉ để đọc + `replaceAll`; nay lấy từ cache, tổng 7,25 ms/request (chủ yếu là truyền 1,8 MB qua loopback).
 
 ---
 
