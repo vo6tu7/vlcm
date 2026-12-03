@@ -5,7 +5,7 @@
 **Server game chạy được trên máy bạn. Không VPS, không "liên hệ admin".**
 
 ![Node](https://img.shields.io/badge/Node.js-22.x-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-771%20passing-2ea043)
+![Tests](https://img.shields.io/badge/tests-780%20passing-2ea043)
 ![Scenes](https://img.shields.io/badge/scenes-144-1f6feb)
 ![Deps](https://img.shields.io/badge/deps-ws%20%7C%20mysql2%20%7C%20redis-6e7681)
 ![Visibility](https://img.shields.io/badge/repo-public-2ea043?logo=github)
@@ -28,7 +28,7 @@ Kết quả sau một thời gian:
 
 - **56 file nguồn**, ~8.800 dòng, không framework, không build step. Sửa file → chạy lại → thấy kết quả.
 - **144 cảnh**, 65 bản đồ, 507 nhiệm vụ, 848 kỹ năng, 4.492 vật phẩm — dữ liệu tách khỏi logic.
-- **771 test** tự động, trong đó nhiều test mở server thật rồi bắt tay bằng gói tin thật, chứ không phải mock cho vui.
+- **780 test** tự động, trong đó nhiều test mở server thật rồi bắt tay bằng gói tin thật, chứ không phải mock cho vui.
 
 Nguyên tắc sống còn: **không tin client**. Client nói "tôi ở toạ độ X" thì server vẫn phải tự đi bộ kiểm tra từng ô.
 
@@ -71,7 +71,7 @@ runtime/
 │   │   ├── database/        # MySQL
 │   │   └── monitoring/      # health + metrics
 │   ├── data/                # 507 nhiệm vụ, 848 kỹ năng, thành tựu, thú
-│   ├── tests/               # 98 file test, 771 test
+│   ├── tests/               # 106 file test, 780 test
 │   └── storage/             # state.json + backups (không commit)
 ├── client/                  # client gốc + trang /choi/ (152 MB, đi kèm repo)
 ├── resolved-data/           # 144 cảnh, 65 bản đồ, quái, vật phẩm
@@ -172,15 +172,15 @@ npm run db:import
 ## 🧪 Kiểm thử
 
 ```bash
-npm test                                           # toàn bộ: 771 test / 98 file
+npm test                                           # toàn bộ: 780 test / 106 file
 node --test server/tests/ground-network.test.cjs   # một file, khi cần soi kỹ
 ```
 
 Trạng thái hiện tại (cài đầy đủ):
 
 ```text
-# tests 771
-# pass 771
+# tests 780
+# pass 780
 # fail 0
 ```
 
@@ -193,7 +193,7 @@ Cài gọn bằng `--omit=dev` thì 770 test vẫn chạy, **1 test UI tự bỏ
 | Tích hợp app thật | `death-network`, `logout-security`, `admin-shutdown` |
 | Bảo mật | `achievement-claim-security`, `death-default-deny`, `voice-network-security` |
 
-771 test không phải để khoe số. Mà vì bug thích nấp ở đúng chỗ không ai nhìn.
+780 test không phải để khoe số. Mà vì bug thích nấp ở đúng chỗ không ai nhìn.
 
 ---
 

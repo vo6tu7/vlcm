@@ -3,6 +3,17 @@
 Phạm vi: rà soát `server/src` (56 file, ~8.800 dòng) sau khi 771/771 test xanh.
 Nguyên tắc: test hiện có phủ khá tốt phần **gameplay**, nên lỗi còn lại tập trung ở **vòng đời server, bảo mật kênh phụ, và các đường dẫn ít test chạm tới**.
 
+## Trạng thái
+
+| Giai đoạn | Nội dung | Trạng thái |
+|---|---|---|
+| 1 | P0: timer crash, quyền tải voice, auto-fetch CDN | ✅ xong (commit `8402edf`) |
+| 2 | P1: HP entity, tạo nhân vật, giftcode, chat, session | ✅ xong |
+| 3 | P2: cache file tĩnh, `titles.sync`, voice TTL | chưa làm |
+| 4 | P3: tính năng thiếu | chưa làm |
+
+Test: 771 → **780** (thêm 9 test cho giai đoạn 1 và 2).
+
 ---
 
 ## 1. Danh sách lỗi tìm được

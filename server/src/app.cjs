@@ -31,7 +31,7 @@ function fetchAllowed() {
   return ++fetchWindowCount <= MAX_FETCH_PER_MINUTE;
 }
 const owners = new Map();
-let sessions = new Sessions(config.sessionTtlMs);
+let sessions = new Sessions(config.sessionTtlMs, config.sessionLimit);
 const clients = new Set();
 let sqlStore;
 const store = process.env.STATE_FILE || path.join(__dirname, "../storage/state.json");
@@ -73,7 +73,7 @@ const sv = {
 };
 async function session(account) {
   let token = crypto.randomBytes(24).toString("hex");
-  await sessions.set(token, account);
+  try { await sessions.set(token, account); } catch { return null; }
   return token;
 }
 const server = http.createServer(async (req, res) => {
@@ -150,6 +150,7 @@ const server = http.createServer(async (req, res) => {
         a = b.ticket ? await sessions.get(b.ticket) : b.account;
         if (typeof a !== "string" || !a.trim() || a.length > 128) return json({ ok: false, error: "account" }, 400);
         let token = await session(a);
+        if (!token) return json({ ok: false, error: "capacity" }, 429);
         return json({
           ok: true,
           res: resourceConfig(),
@@ -168,8 +169,11 @@ const server = http.createServer(async (req, res) => {
       if (p.endsWith("/servers"))
         return json({ ok: true, servers: [sv], last: 1000 });
       if (!a && !p.endsWith("/random-name")) return json({ ok: false, error: "session" }, 401);
-      if (p.endsWith("/ticket"))
-        return json({ ok: true, ticket: await session(a), server: sv });
+      if (p.endsWith("/ticket")) {
+        const ticket = await session(a);
+        if (!ticket) return json({ ok: false, error: "capacity" }, 429);
+        return json({ ok: true, ticket, server: sv });
+      }
       if (p.endsWith("/role/list"))
         return json({
           ok: true,
@@ -179,11 +183,23 @@ const server = http.createServer(async (req, res) => {
       if (p.endsWith("/random-name"))
         return json({ ok: true, name: "Thiếu Hiệp" + db.next });
       if (p.endsWith("/role/create")) {
+        // A blank or duplicated name breaks chat targeting, quests and mail; an
+        // unknown party leaves the character without its starter skill.
+        const name = String(b.name ?? "").trim().slice(0, 24);
+        if (!name) return json({ ok: false, error: "name" }, 400);
+        if (db.roles.some((r) => !r.deleted && r.name.toLowerCase() === name.toLowerCase()))
+          return json({ ok: false, error: "name taken" }, 409);
+        const party = b.party == null ? 1 : Number(b.party);
+        if (!Number.isInteger(party) || party < 1 || party > 4)
+          return json({ ok: false, error: "party" }, 400);
+        const head = b.head == null ? 10 : Number(b.head);
+        if (!Number.isInteger(head) || head < 10 || head > 39)
+          return json({ ok: false, error: "head" }, 400);
         let role = {
           id: db.next++,
-          name: String(b.name || "Thiếu Hiệp").slice(0, 24),
-          party: b.party || 1,
-          head: b.head || 10,
+          name,
+          party,
+          head,
           sex: 0,
           body: 158,
           level: 1,
@@ -443,6 +459,9 @@ function sendFeatures(ws) {
 const ranking = require("./gameplay/ranking.cjs")({ send, roles: () => db.roles, clients, writeItem: gameplay.inventory.writeItem });
 const appearance = require("./gameplay/appearance.cjs");
 function writeEntity(w, r) {
+  // Peers render this bar until the first S110 arrives, so it must be real HP.
+  const stats = gameplay.stats(r);
+  const hp = Math.min(stats.hp, r.combat?.hp ?? stats.hp);
   w.u32(r.id)
     .u8(1)
     .str(r.name)
@@ -453,8 +472,8 @@ function writeEntity(w, r) {
     .i16(r.x)
     .i16(r.y)
     .u8(0)
-    .i32(1000)
-    .i32(1000)
+    .i32(hp)
+    .i32(stats.hp)
     .u8(0);
   appearance.write(w, r).u16(0);
 }
@@ -645,6 +664,16 @@ wss.on("connection", (ws) => {
           if (id === 4) {
             let channel = b[p++],
               text = str().slice(0, 300);
+            // Empty text and unknown channels would render as broken tabs. The
+            // token bucket keeps a flood from drowning the scene while still
+            // letting a normal player fire off a few lines in a row.
+            if (channel > 9 || !text.trim()) continue;
+            const now = Date.now();
+            ws.chatTokens = Math.min(config.chatBurst,
+              (ws.chatTokens ?? config.chatBurst) + (now - (ws.chatAt ?? now)) * config.chatRate / 1000);
+            ws.chatAt = now;
+            if (ws.chatTokens < 1) continue;
+            ws.chatTokens -= 1;
             for (const peer of clients)
               if (peer.role?.scene === r.scene)
                 send(peer, 108, (w) =>

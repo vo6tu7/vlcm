@@ -453,6 +453,19 @@ module.exports = function welfare({ send, save, roles, clients, inventory, notic
   function redeemCode(ws, b) {
     const r = ws.role;
     if (!r) return true;
+    // Short codes such as VIP888 are guessable: cap the wrong guesses per role.
+    const now = Date.now();
+    r.codeGuard ||= { fails: [], blockedUntil: 0 };
+    if (r.codeGuard.blockedUntil > now) {
+      notice(ws, 'Nhập sai quá nhiều lần, thử lại sau ít phút.');
+      return true;
+    }
+    const failAttempt = () => {
+      const guard = r.codeGuard;
+      guard.fails = guard.fails.filter(at => at > now - 60000);
+      guard.fails.push(now);
+      if (guard.fails.length >= 5) { guard.blockedUntil = now + 600000; guard.fails = []; }
+    };
     let code = '';
     try {
       if (b && b.length >= 2) {
@@ -463,6 +476,7 @@ module.exports = function welfare({ send, save, roles, clients, inventory, notic
       }
     } catch (e) {}
     if (!code) {
+      failAttempt();
       notice(ws, 'Mã Giftcode không hợp lệ!');
       return true;
     }
@@ -506,6 +520,7 @@ module.exports = function welfare({ send, save, roles, clients, inventory, notic
     };
     const gift = gifts[code];
     if (!gift) {
+      failAttempt();
       notice(ws, 'Mã Giftcode không tồn tại hoặc đã hết hạn!');
       return true;
     }
