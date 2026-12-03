@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🗡️ Mộng Chí Tôn — Local Runtime
+# 🗡️ Võ Lâm Con Mẹ - Local Runtime
 
-**Server game chạy được trên máy bạn. Không VPS, không thẻ tín dụng, không "liên hệ admin".**
+**Server game chạy được trên máy bạn. Không VPS, không "liên hệ admin".**
 
 ![Node](https://img.shields.io/badge/Node.js-22.x-339933?logo=node.js&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-771%20passing-2ea043)
@@ -57,7 +57,7 @@ Nguyên tắc sống còn: **không tin client**. Client nói "tôi ở toạ đ
 ## 🏗️ Bên trong có gì
 
 ```text
-mongchiton-runtime/
+runtime/
 ├── server/
 │   ├── index.cjs            # điểm khởi động (npm start)
 │   ├── src/
