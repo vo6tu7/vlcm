@@ -12,9 +12,9 @@
 
 <br>
 
-<a href="https://www.facebook.com/cham.ne.539049/"><img src="https://img.shields.io/badge/Facebook-cham.ne.539049-1877F2?style=for-the-badge&logo=facebook&logoColor=white" alt="Facebook" height="32"></a>
+<a href="https://www.facebook.com/cham.ne.539049/"><img src="https://img.shields.io/badge/Facebook-Ch%E1%BA%A5m_N%C3%A8-1877F2?style=for-the-badge&logo=facebook&logoColor=white" alt="Facebook - Chấm Nè" height="32"></a>
 &nbsp;
-<a href="https://discord.com/users/530711965899948033"><img src="https://img.shields.io/badge/Discord-chammmmm-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: chammmmm" height="32"></a>
+<a href="https://discord.com/users/530711965899948033"><img src="https://img.shields.io/badge/Discord-Tank-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord - Tank" height="32"></a>
 
 </div>
 
@@ -296,6 +296,6 @@ Dự án phục vụ mục đích học tập, nghiên cứu giao thức mạng 
 
 **Chúc chơi vui. Nhớ commit thường xuyên.** 🫡
 
-<sub>Dựng bởi **Tank** · bug & góp ý → <a href="https://www.facebook.com/cham.ne.539049/">Facebook</a> · cãi nhau trực tiếp → <a href="https://discord.com/users/530711965899948033">Discord <code>chammmmm</code></a></sub>
+<sub>Dựng bởi **Tank** · góp ý / báo bug → <a href="https://www.facebook.com/cham.ne.539049/">Facebook</a> · nhắn riêng → <a href="https://discord.com/users/530711965899948033">Discord</a></sub>
 
 </div>
