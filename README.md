@@ -10,6 +10,12 @@
 ![Deps](https://img.shields.io/badge/deps-ws%20%7C%20mysql2%20%7C%20redis-6e7681)
 ![Visibility](https://img.shields.io/badge/repo-public-2ea043?logo=github)
 
+<br>
+
+<a href="https://www.facebook.com/cham.ne.539049/"><img src="https://img.shields.io/badge/Facebook-cham.ne.539049-1877F2?style=for-the-badge&logo=facebook&logoColor=white" alt="Facebook" height="32"></a>
+&nbsp;
+<a href="https://discord.com/users/530711965899948033"><img src="https://img.shields.io/badge/Discord-chammmmm-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: chammmmm" height="32"></a>
+
 </div>
 
 > **TL;DR** — `npm install --omit=dev && npm start`, rồi mở <http://127.0.0.1:3100/choi/>. Xong. Phần còn lại là để đọc khi rảnh.
@@ -289,5 +295,7 @@ Dự án phục vụ mục đích học tập, nghiên cứu giao thức mạng 
 <div align="center">
 
 **Chúc chơi vui. Nhớ commit thường xuyên.** 🫡
+
+<sub>Dựng bởi **Tank** · bug & góp ý → <a href="https://www.facebook.com/cham.ne.539049/">Facebook</a> · cãi nhau trực tiếp → <a href="https://discord.com/users/530711965899948033">Discord <code>chammmmm</code></a></sub>
 
 </div>
